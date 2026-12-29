@@ -1,0 +1,2 @@
+import { AuthForm } from "@/components/auth-form";
+export default function SignUp(){return <section className="auth-page"><div className="auth-aside"><span className="eyebrow">A SEAT AT THE TABLE</span><h1>Let&apos;s make<br/>room for <em>more.</em></h1><p>Join as a pizza lover or bring your restaurant to a community looking for something delicious.</p></div><div className="auth-panel"><span className="eyebrow">GET STARTED</span><h2>Create your account</h2><p>It only takes a minute to get started.</p><AuthForm mode="signup"/></div></section>}

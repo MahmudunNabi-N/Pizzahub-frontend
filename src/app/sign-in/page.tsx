@@ -1,0 +1,2 @@
+import { AuthForm } from "@/components/auth-form";
+export default function SignIn(){return <section className="auth-page"><div className="auth-aside"><span className="eyebrow">WELCOME BACK</span><h1>Your next<br/><em>great slice</em><br/>is waiting.</h1><p>Sign in to place an order, track delivery requests and keep your favourite local spots close.</p></div><div className="auth-panel"><span className="eyebrow">PIZZAHUB ACCOUNT</span><h2>Welcome back</h2><p>Sign in to continue to your dashboard.</p><AuthForm mode="signin"/></div></section>}
