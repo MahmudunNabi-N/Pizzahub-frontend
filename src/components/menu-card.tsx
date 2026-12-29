@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { MapPin, ArrowUpRight, Crown } from "lucide-react";
+import type { MenuItem } from "@/lib/types";
+import { money } from "@/lib/utils";
+export function MenuCard({item}:{item:MenuItem}){return <article className="menu-card"><Link href={`/menu/${item._id}`} className="menu-image">{item.images?.[0]?<img src={item.images[0]} alt={item.itemName}/>:<div className="image-placeholder">🍕</div>}<span className="category-pill">{item.category}</span>{item.isPremium&&<span className="premium-pill"><Crown size={11}/> Premium</span>}{item.businessName&&<span className="vendor-tag">{item.businessName}</span>}</Link><div className="menu-card-body"><div className="menu-card-heading"><h3>{item.itemName}</h3><strong>{money(item.price)}</strong></div><p>{item.description}</p><div className="menu-card-meta"><span><MapPin size={14}/>{item.location}</span>{item.vendorName&&<span>{item.vendorName}</span>}</div><Link className="card-link" href={`/menu/${item._id}`}>View details <ArrowUpRight size={16}/></Link></div></article>}

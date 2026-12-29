@@ -1,0 +1,2 @@
+import { MenuBrowser } from "@/components/menu-browser";import {Suspense} from "react";
+export default function BrowseMenu(){return <section className="page-section"><div className="container"><div className="page-header"><span className="eyebrow">THE PIZZAHUB MENU</span><h1>Find your next <em>favourite.</em></h1><p>Search local menus, filter by category or location, and sort by price.</p></div><Suspense fallback={<div className="loading-state">Loading menu filters…</div>}><MenuBrowser/></Suspense></div></section>}
