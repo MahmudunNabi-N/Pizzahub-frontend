@@ -1,0 +1,1 @@
+import {requireRole} from "@/lib/session";import {redirect} from "next/navigation";export default async function DashboardRedirect(){const s=await requireRole();const role=(s.user as unknown as {role?:string}).role||"customer";redirect(`/dashboard/${role}`)}
