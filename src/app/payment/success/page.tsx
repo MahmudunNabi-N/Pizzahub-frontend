@@ -1,0 +1,1 @@
+import {requireRole} from "@/lib/session";import {PaymentVerifier} from "@/components/payment-verifier";export default async function PaymentSuccess(){await requireRole("vendor");return <PaymentVerifier/>}
