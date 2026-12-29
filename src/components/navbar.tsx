@@ -1,0 +1,8 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useSession, signOut } from "@/lib/auth-client";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Pizza, Menu, X, UserRound, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+export function Navbar(){const {data}=useSession();const [open,setOpen]=useState(false);const router=useRouter();const user=data?.user as unknown as {name?:string;image?:string|null;role?:string}|undefined;const role=user?.role||"customer";const dash=`/dashboard/${role}`;return <header className="navbar"><div className="container nav-inner"><Link href="/" className="brand"><span className="brand-mark"><Pizza size={22}/></span><span>Pizza<span className="brand-accent">Hub</span><small>FRESH · LOCAL · DELICIOUS</small></span></Link><button className="mobile-menu icon-button" onClick={()=>setOpen(!open)} aria-label="Toggle navigation">{open?<X/>:<Menu/>}</button><nav className={open?"nav-links open":"nav-links"}><Link onClick={()=>setOpen(false)} href="/">Home</Link><Link onClick={()=>setOpen(false)} href="/browse-menu">Browse Menu</Link>{user?<><Link href={dash}>Dashboard</Link><div className="nav-user"><span className="avatar">{user.image?<img src={user.image} alt=""/>:<UserRound size={17}/>}</span><span>{user.name}</span></div><button className="btn btn-ghost btn-sm" onClick={async()=>{await signOut();router.push("/");router.refresh();}}><LogOut size={15}/> Logout</button></>:<><Link href="/sign-in">Sign In</Link><Link className="btn btn-primary btn-sm" href="/sign-up">Get Started</Link></>}<ThemeToggle/></nav></div></header>}
