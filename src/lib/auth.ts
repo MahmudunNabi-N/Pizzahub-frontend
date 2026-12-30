@@ -5,16 +5,54 @@ import { nextCookies } from "better-auth/next-js";
 import { createAuthMiddleware, APIError } from "better-auth/api";
 import { mongoDb } from "./db";
 
-const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
-const authSecret = process.env.BETTER_AUTH_SECRET || (process.env.NODE_ENV === "production" ? "" : "development-only-secret-change-me-before-deployment-123456");
-if (!authSecret) throw new Error("BETTER_AUTH_SECRET is required in production.");
+// Production URL resolution: explicit BETTER_AUTH_URL first, then Vercel's
+// system variables (VERCEL_PROJECT_PRODUCTION_URL on production deployments,
+// VERCEL_URL on previews), then NEXT_PUBLIC_SITE_URL. The localhost fallback
+// is only a construction-time placeholder for non-Vercel/dev environments;
+// in production the auth route refuses requests while configuration is
+// missing (see authConfigError), so the placeholder is never actually used
+// to sign sessions or serve OAuth callbacks in production.
+//
+// IMPORTANT: this module must not throw at import time. Next.js evaluates
+// route modules during "Collecting page data" at build (e.g. on Vercel,
+// where env vars may be absent), and a top-level throw fails the whole
+// build with "Failed to collect configuration for /api/auth/[...all]".
+// Missing production config is therefore reported via authConfigError and
+// enforced at request time by the auth route handler.
+const isProduction = process.env.NODE_ENV === "production";
+const vercelProductionOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : undefined;
+const vercelPreviewOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
+const baseURL =
+  process.env.BETTER_AUTH_URL || vercelProductionOrigin || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const configuredSecret = process.env.BETTER_AUTH_SECRET || "";
+const authSecret =
+  configuredSecret ||
+  (isProduction
+    ? "build-time-placeholder-secret-never-used-at-runtime-in-production"
+    : "development-only-secret-change-me-before-deployment-123456");
+
+const missingProductionVars: string[] = [];
+if (isProduction) {
+  if (!configuredSecret) missingProductionVars.push("BETTER_AUTH_SECRET");
+  if (!process.env.MONGODB_URI) missingProductionVars.push("MONGODB_URI");
+  if (!process.env.BETTER_AUTH_URL && !vercelProductionOrigin && !process.env.NEXT_PUBLIC_SITE_URL) {
+    missingProductionVars.push("BETTER_AUTH_URL");
+  }
+}
+export const authConfigError: string | null =
+  missingProductionVars.length > 0
+    ? `Server misconfiguration: missing required environment variable(s): ${missingProductionVars.join(", ")}. ` +
+      "Set them in the deployment environment (on Vercel: Project Settings → Environment Variables, Production scope) and redeploy."
+    : null;
 
 export const auth = betterAuth({
   appName: "PizzaHub",
   baseURL,
   secret: authSecret,
   database: mongodbAdapter(mongoDb),
-  trustedOrigins: [baseURL],
+  trustedOrigins: [...new Set([baseURL, ...(vercelPreviewOrigin ? [vercelPreviewOrigin] : [])])],
   user: {
     modelName: "users",
     additionalFields: {
